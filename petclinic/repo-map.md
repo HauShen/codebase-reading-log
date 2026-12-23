@@ -12,17 +12,35 @@ Date: 19–20 Dec 2026 · Time to get running: TODO (app startup alone: about 25
 - TODO: any other problems you hit, and how you fixed them
 
 ## What it does
-TODO: two sentences in user terms. Who uses this app, and what can they do with it? (Look at the menu bar.)
+PetClinic is a web app for the staff of a veterinary clinic. They can find, add and edit pet owners, manage each owner's pets, record visits, and see the list of vets.
+
+### Pages and URLs
+
+| Page or action | Method | URL |
+| --- | --- | --- |
+| Home | GET | `/` |
+| Find owners form | GET | `/owners/find` |
+| Owner search results | GET | `/owners?lastName={lastName}&page={page}` |
+| Owner details | GET | `/owners/{ownerId}` |
+| Add owner: form / save | GET / POST | `/owners/new` |
+| Edit owner: form / save | GET / POST | `/owners/{ownerId}/edit` |
+| Add pet: form / save | GET / POST | `/owners/{ownerId}/pets/new` |
+| Edit pet: form / save | GET / POST | `/owners/{ownerId}/pets/{petId}/edit` |
+| Add visit: form / save | GET / POST | `/owners/{ownerId}/pets/{petId}/visits/new` |
+| Vet list page | GET | `/vets.html?page={page}` |
+| Vet list as data (JSON or XML) | GET | `/vets` |
+| Error page demo | GET | `/oups` |
+
+- `/vets` has no link in the app. It is a REST endpoint for other programs: `@ResponseBody` makes Spring return the object as data instead of an HTML page, and the caller's `Accept` header decides between JSON and XML.
+- The pet URLs in `PetController` start with `/owners/{ownerId}` because of the `@RequestMapping` on the class, so searching for `@GetMapping` alone shows only part of the URL.
 
 ## Modules
-TODO: open each package folder in IntelliJ and look at the class names.
-
 | Package | Owns | Key classes |
 | --- | --- | --- |
-| `owner` | TODO | `Owner`, `Pet`, `OwnerController`, `OwnerRepository` |
-| `vet` | TODO | TODO |
-| `system` | TODO | TODO |
-| `model` | TODO | TODO |
+| `owner` | Owners, their pets and the pets' visits: pages, validation and database access | `Owner`, `Pet`, `Visit`, `OwnerController`, `PetController`, `VisitController`, `OwnerRepository` |
+| `vet` | Vets and their specialties: the list page and the `/vets` data endpoint | `Vet`, `Specialty`, `VetController`, `VetRepository` |
+| `system` | TODO | `WelcomeController`, `CrashController`, `CacheConfiguration`, `WebConfiguration` |
+| `model` | TODO | `BaseEntity`, `NamedEntity`, `Person` |
 
 ## A request, end to end: Find Owners
 Searching for `Davis` on the Find Owners page:
@@ -40,8 +58,8 @@ Three SQL queries run:
 ## Where things live
 - Config: `src/main/resources/application.properties`
 - DB schema and sample data: `src/main/resources/db/h2/` (`schema.sql`, `data.sql`), with `mysql/` and `postgres/` versions beside it
-- Tests: TODO
-- Templates: TODO (hint: `initFindForm` returns `"owners/findOwners"`. Where is that file?)
+- Tests: `src/test/java/org/springframework/samples/petclinic/`, mostly in the same packages as the main code (for example `owner/OwnerControllerTests`)
+- Templates: `src/main/resources/templates/`. A controller that returns `"owners/findOwners"` uses `templates/owners/findOwners.html`
 
 ## Still don't understand
 - Why is there an `Owner` object in `processFindForm` during a search, when I only typed a name?
